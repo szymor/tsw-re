@@ -590,9 +590,10 @@ void render_hero_orb(App *app)
                    2.0f, damage >= 0 ? UI_HOT : UI_WARN);
         const char *l = list_text(e, 0xd6), *o = list_text(e, 0xd7),
                    *df = list_text(e, 0xd8);
-        /* yousya's sixth row leaves out the space after "Offense". */
-        snprintf(buf, sizeof(buf), "%s %lld %s%s%lld %s %lld", l ? l : "",
-                 m->hp * d, o ? o : "", i == 5 ? "" : " ", m->attack * d,
+        /* yousya's sixth row leaves out the space after "Offense"; the
+         * remake keeps it in every row (08-remake.md decision 26). */
+        snprintf(buf, sizeof(buf), "%s %lld %s %lld %s %lld", l ? l : "",
+                 m->hp * d, o ? o : "", m->attack * d,
                  df ? df : "", m->defense * d);
         SDL_FRect stats = rect(181.0f, y + 20.0f, 318.0f, 20.0f);
         ui_text_in(r, ui_fit(plain, 2, buf, stats.w - 4.0f), buf, stats,

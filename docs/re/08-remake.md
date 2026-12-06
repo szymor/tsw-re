@@ -322,3 +322,9 @@ the drains cover it (`docs/re/tools/README.md`).
     round's ending prints no status text.  The remake replaces that op
     `0x02` with two empty commands, so nothing is printed and the timing
     is unchanged; the `moncheck_floor50` golden vector carries them.
+26. **Orb of the Hero's stats line:** `yousya` (`0x44f26c`) joins each
+    row's `ListBox2[0xd6]` hp `ListBox2[0xd7]` attack `ListBox2[0xd8]`
+    defense with spaces, but its sixth row concatenates a nil instead of
+    the space after `ListBox2[0xd7]`, so the label runs into the attack
+    value ("Offense120") in every language.  The remake puts the space in
+    every row.

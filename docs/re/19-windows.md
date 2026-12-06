@@ -110,7 +110,8 @@ name.
 The Orb of the Hero's rows (`yousya`): the name (`monswork`), then
 `ListBox2[0xd6]` hp `ListBox2[0xd7]` attack `ListBox2[0xd8]` defense, each
 times (difficulty + 1) and separated by a space, except that the sixth row
-leaves out the space after `ListBox2[0xd7]` (`LStrCat` with nil); the damage
+leaves out the space after `ListBox2[0xd7]` (`LStrCat` with nil; the remake
+keeps it, `08-remake.md` decision 26); the damage
 is `ListBox2[0xb8]` + " " + damage, or `ListBox2[0xb9]`.  Empty rows show
 the panel tile `0xa2`.
 
