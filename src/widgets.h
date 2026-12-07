@@ -49,6 +49,11 @@ TTF_Font *ui_fit(TTF_Font *const *fonts, int count, const char *text,
 /* Word-wrapped text from the top-left of `rect`, clipped to it. */
 void ui_text_wrapped(SDL_Renderer *r, TTF_Font *font, const char *text,
                      SDL_FRect rect, SDL_Color c);
+/* The width of the widest line and the number of lines `text` takes
+ * word-wrapped at most `max_w` wide, measured as ui_text_wrapped lays it
+ * out. */
+void ui_text_wrapped_size(TTF_Font *font, const char *text, float max_w,
+                          float *w, int *lines);
 /* Like ui_text_wrapped, justified: full lines reach both edges, a
  * paragraph's last line stays left-aligned (text_layout.h).  The rendered
  * paragraph is cached until the text, font, width or colour changes. */

@@ -163,6 +163,31 @@ static SDL_Surface *render_paragraph(TTF_Font *font, const char *text,
     return page;
 }
 
+void ui_text_wrapped_size(TTF_Font *font, const char *text, float max_w,
+                          float *w, int *lines)
+{
+    enum { MAX_WORDS = 1024 };
+    static TextWord words[MAX_WORDS];
+    *w = 0.0f;
+    *lines = 0;
+    if (!font || !text || !*text || max_w < 1.0f)
+        return;
+    int n = text_layout(text, (int)max_w, false, measure_font, font, words,
+                        MAX_WORDS, lines);
+    if (n > MAX_WORDS)
+        n = MAX_WORDS;
+    /* The widest line as text_layout measures it (word by word): drawn
+     * with ui_text_wrapped at this width, the text breaks the same way. */
+    int widest = 0;
+    for (int i = 0; i < n; i++) {
+        int right = words[i].x +
+                    measure_font(font, text + words[i].start, words[i].len);
+        if (right > widest)
+            widest = right;
+    }
+    *w = (float)widest;
+}
+
 void ui_text_wrapped(SDL_Renderer *r, TTF_Font *font, const char *text,
                      SDL_FRect rect, SDL_Color c)
 {

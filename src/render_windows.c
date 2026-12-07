@@ -376,10 +376,14 @@ static void draw_message_dialog(App *app, const char *title,
     SDL_Renderer *r = app->render.renderer;
     TTF_Font *f = font(app, UI_FONT_14);
     const float max_w = 380.0f;
-    float tw = ui_text_width(f, text);
-    int lines = tw > max_w ? (int)(tw / max_w) + 1 : 1;
-    if (tw > max_w)
-        tw = max_w;
+    /* Sized by the wrapped layout itself: measuring the whole string at
+     * once comes out a few pixels narrower than word by word, which
+     * wrapped the last word onto a line the box did not have. */
+    float tw = 0.0f;
+    int lines = 0;
+    ui_text_wrapped_size(f, text, max_w, &tw, &lines);
+    if (lines < 1)
+        lines = 1;
     float th = (float)TTF_GetFontLineSkip(f) * (float)lines;
     float w = (tw > 260.0f ? tw : 260.0f) + 48.0f;
     float h = 34.0f + th + 16.0f + 25.0f + 16.0f;
