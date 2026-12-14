@@ -85,7 +85,8 @@ the orb being granted), and `itemdel` (`0x450758`) clears it again.  The
 `Save11Click` handlers themselves never look at the orb.
 
 > The remake has no permanent menu bar: these actions are in a keyboard
-> menu (`Esc`/`F10`), without accelerators.
+> menu (`Esc`), without accelerators; `F10` cycles the scaling modes
+> (`08-remake.md`, decision 27).
 
 `GameStart1Click` asks “This game is over. Is it true?”.  On Yes it clears the
 option flags and calls `gameover`, which resets the game via `syokidata`.

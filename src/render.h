@@ -3,6 +3,8 @@
 
 #include <SDL3/SDL.h>
 
+#include "scaling.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -17,6 +19,14 @@
 typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
+    /* Every frame is drawn into `canvas` (640x480) and then presented in
+     * `scaling` mode (scaling.h); `sharp` is the canvas enlarged
+     * `sharp_k` times for SCALE_SHARP.  No canvas (no render targets):
+     * SDL's integer logical presentation instead. */
+    SDL_Texture *canvas;
+    SDL_Texture *sharp;
+    int sharp_k;
+    ScaleMode scaling;
     /* openning9 dissolve: the last composed frame (key = image, mask and
      * backdrop) and the screen sub-dispatch 0xf captured (capture_seq =
      * the engine's screen_captures it belongs to). */
@@ -31,8 +41,14 @@ struct App;
 bool render_init(Renderer *renderer, const char *title,
                  char *err, size_t errsz);
 void render_shutdown(Renderer *renderer);
+/* Draw the frame into the canvas, which stays the render target (so
+ * render_save_png reads 640x480) until render_present scales it into the
+ * window. */
 void render_draw(struct App *app);
 void render_present(Renderer *renderer);
+/* A canvas point in window coordinates (as SDL_SetTextInputArea wants). */
+void render_canvas_to_window(Renderer *renderer, float x, float y,
+                             float *wx, float *wy);
 void render_frame(struct App *app);
 /* One 32x32 panel picture as itemdisp paints it (render.c). */
 void render_panel_icon(struct App *app, int sprite, float x, float y);

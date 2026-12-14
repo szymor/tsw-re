@@ -86,6 +86,10 @@ controls.5	T / N\todpowiedź na pytanie
 controls.6	1 2 3\tdary ołtarza
 controls.7	PgUp / PgDn\tprzewijanie dziennika
 controls.8	F11 / Alt+Enter\tpełny ekran
+controls.9	F10\tskalowanie: ostre, całkowite, dopasowane
+scaling.sharp	ostre
+scaling.integer	całkowite
+scaling.fit	dopasowane
 about.commit	commit %s
 about.remake	Wierny remake Tower of the Sorcerer 1.2
 about.author	autor: vamastah, 2026
@@ -144,3 +148,4 @@ log.new_game_failed	Nie udało się zacząć nowej gry: %s
 log.options_failed	Nie można zapisać %s
 log.item_passive	Przedmiot %s działa sam z siebie.
 log.inventory	Otwarto ekwipunek.
+log.scaling	Skalowanie: %s

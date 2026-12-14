@@ -103,13 +103,11 @@ void events_update(EventRuntime *events, uint64_t now)
         if (want_text) {
             /* The input method's candidate list beside the name box
              * (render_windows.c: the edit field at 182, 208, 276 x 24). */
-            SDL_Renderer *r = events->app->render.renderer;
+            Renderer *rd = &events->app->render;
             float x = 182.0f, y = 208.0f, w = 276.0f, h = 24.0f;
-            float wx = x, wy = y, wx2 = x + w, wy2 = y + h;
-            if (r) {
-                SDL_RenderCoordinatesToWindow(r, x, y, &wx, &wy);
-                SDL_RenderCoordinatesToWindow(r, x + w, y + h, &wx2, &wy2);
-            }
+            float wx, wy, wx2, wy2;
+            render_canvas_to_window(rd, x, y, &wx, &wy);
+            render_canvas_to_window(rd, x + w, y + h, &wx2, &wy2);
             SDL_Rect area = { (int)wx, (int)wy, (int)(wx2 - wx),
                               (int)(wy2 - wy) };
             SDL_SetTextInputArea(events->app->render.window, &area, 0);

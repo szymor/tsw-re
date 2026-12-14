@@ -1095,13 +1095,17 @@ bool render_init(Renderer *renderer, const char *title,
         if (err && errsz) snprintf(err, errsz, "null renderer");
         return false;
     }
+    /* High pixel density: the backbuffer has the screen's real pixels, so
+     * the scaling below is ours alone, not redone by the desktop. */
     renderer->window = SDL_CreateWindow(title, TSW_CANVAS_W, TSW_CANVAS_H,
-                                        SDL_WINDOW_RESIZABLE);
+                                        SDL_WINDOW_RESIZABLE |
+                                        SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!renderer->window) {
         if (err && errsz)
             snprintf(err, errsz, "cannot create window: %s", SDL_GetError());
         return false;
     }
+    SDL_SetWindowMinimumSize(renderer->window, TSW_CANVAS_W, TSW_CANVAS_H);
     renderer->renderer = SDL_CreateRenderer(renderer->window, NULL);
     if (!renderer->renderer) {
         if (err && errsz)
@@ -1111,9 +1115,20 @@ bool render_init(Renderer *renderer, const char *title,
         return false;
     }
     SDL_SetRenderVSync(renderer->renderer, 1);
-    SDL_SetRenderLogicalPresentation(renderer->renderer, TSW_CANVAS_W,
-                                     TSW_CANVAS_H,
-                                     SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+    renderer->canvas = SDL_CreateTexture(renderer->renderer,
+                                         SDL_PIXELFORMAT_ARGB8888,
+                                         SDL_TEXTUREACCESS_TARGET,
+                                         TSW_CANVAS_W, TSW_CANVAS_H);
+    if (renderer->canvas) {
+        SDL_SetTextureScaleMode(renderer->canvas, SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureBlendMode(renderer->canvas, SDL_BLENDMODE_NONE);
+    } else {
+        SDL_Log("no canvas texture (%s): integer scaling only",
+                SDL_GetError());
+        SDL_SetRenderLogicalPresentation(renderer->renderer, TSW_CANVAS_W,
+                                         TSW_CANVAS_H,
+                                         SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+    }
     return true;
 }
 
@@ -1122,6 +1137,11 @@ void render_shutdown(Renderer *renderer)
     if (!renderer) return;
     if (renderer->dissolve_tex) SDL_DestroyTexture(renderer->dissolve_tex);
     if (renderer->capture) SDL_DestroySurface(renderer->capture);
+    if (renderer->sharp) SDL_DestroyTexture(renderer->sharp);
+    if (renderer->canvas) SDL_DestroyTexture(renderer->canvas);
+    renderer->sharp = NULL;
+    renderer->canvas = NULL;
+    renderer->sharp_k = 0;
     renderer->dissolve_tex = NULL;
     renderer->capture = NULL;
     if (renderer->renderer) SDL_DestroyRenderer(renderer->renderer);
@@ -1158,6 +1178,8 @@ void render_draw(App *app)
         return;
 
     SDL_Renderer *r = app->render.renderer;
+    if (app->render.canvas)
+        SDL_SetRenderTarget(r, app->render.canvas);
     SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
     SDL_RenderClear(r);
 
@@ -1204,10 +1226,86 @@ void render_draw(App *app)
     draw_event_dialog(app);
 }
 
+/* The canvas enlarged k times with nearest, for SCALE_SHARP's second,
+ * linear pass; NULL (draw the canvas itself) if it cannot be made. */
+static SDL_Texture *sharp_texture(Renderer *rd, int k)
+{
+    if (rd->sharp && rd->sharp_k == k)
+        return rd->sharp;
+    if (rd->sharp)
+        SDL_DestroyTexture(rd->sharp);
+    rd->sharp_k = 0;
+    rd->sharp = SDL_CreateTexture(rd->renderer, SDL_PIXELFORMAT_ARGB8888,
+                                  SDL_TEXTUREACCESS_TARGET,
+                                  TSW_CANVAS_W * k, TSW_CANVAS_H * k);
+    if (!rd->sharp)
+        return NULL;
+    SDL_SetTextureScaleMode(rd->sharp, SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureBlendMode(rd->sharp, SDL_BLENDMODE_NONE);
+    rd->sharp_k = k;
+    return rd->sharp;
+}
+
+static ScaleLayout window_layout(Renderer *rd)
+{
+    int w = TSW_CANVAS_W, h = TSW_CANVAS_H;
+    SDL_GetCurrentRenderOutputSize(rd->renderer, &w, &h);
+    return scale_layout(rd->scaling, TSW_CANVAS_W, TSW_CANVAS_H, w, h);
+}
+
 void render_present(Renderer *renderer)
 {
-    if (renderer && renderer->renderer)
-        SDL_RenderPresent(renderer->renderer);
+    if (!renderer || !renderer->renderer)
+        return;
+    SDL_Renderer *r = renderer->renderer;
+    if (renderer->canvas) {
+        SDL_SetRenderTarget(r, NULL);
+        ScaleLayout l = window_layout(renderer);
+        SDL_FRect dst = { (float)l.x, (float)l.y, (float)l.w, (float)l.h };
+        SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
+        SDL_RenderClear(r);
+
+        SDL_Texture *src = renderer->canvas;
+        bool exact = l.w == TSW_CANVAS_W * l.k && l.h == TSW_CANVAS_H * l.k;
+        if (renderer->scaling == SCALE_SHARP && l.k > 1 && !exact) {
+            SDL_Texture *big = sharp_texture(renderer, l.k);
+            if (big) {
+                SDL_SetTextureScaleMode(renderer->canvas,
+                                        SDL_SCALEMODE_NEAREST);
+                SDL_SetRenderTarget(r, big);
+                SDL_RenderTexture(r, renderer->canvas, NULL, NULL);
+                SDL_SetRenderTarget(r, NULL);
+                src = big;
+            }
+        }
+        if (src == renderer->canvas)
+            SDL_SetTextureScaleMode(renderer->canvas,
+                                    renderer->scaling == SCALE_FIT && !exact
+                                        ? SDL_SCALEMODE_LINEAR
+                                        : SDL_SCALEMODE_NEAREST);
+        SDL_RenderTexture(r, src, NULL, &dst);
+    }
+    SDL_RenderPresent(r);
+}
+
+void render_canvas_to_window(Renderer *renderer, float x, float y,
+                             float *wx, float *wy)
+{
+    float ox = x, oy = y;
+    if (renderer && renderer->renderer && renderer->window) {
+        if (renderer->canvas) {
+            ScaleLayout l = window_layout(renderer);
+            float density = SDL_GetWindowPixelDensity(renderer->window);
+            if (density <= 0.0f)
+                density = 1.0f;
+            ox = (l.x + x * l.w / TSW_CANVAS_W) / density;
+            oy = (l.y + y * l.h / TSW_CANVAS_H) / density;
+        } else {
+            SDL_RenderCoordinatesToWindow(renderer->renderer, x, y, &ox, &oy);
+        }
+    }
+    if (wx) *wx = ox;
+    if (wy) *wy = oy;
 }
 
 void render_frame(App *app)

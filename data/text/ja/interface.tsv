@@ -86,6 +86,10 @@ controls.5	Y / N\t質問に答える
 controls.6	1 2 3\t祭壇の願い
 controls.7	PgUp / PgDn\tログのスクロール
 controls.8	F11 / Alt+Enter\t全画面表示
+controls.9	F10\t拡大方式: シャープ、整数倍、フィット
+scaling.sharp	シャープ
+scaling.integer	整数倍
+scaling.fit	フィット
 about.commit	コミット %s
 about.remake	Tower of the Sorcerer 1.2 の忠実なリメイク
 about.author	作者：vamastah（2026年）
@@ -144,3 +148,4 @@ log.new_game_failed	ニューゲームを始められません：%s
 log.options_failed	%s に書き込めません
 log.item_passive	%sは持っているだけで効果がある。
 log.inventory	持ち物を開いた。
+log.scaling	拡大方式: %s

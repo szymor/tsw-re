@@ -250,7 +250,6 @@ static void handle_menu(App *app, SDL_Keycode key, bool repeated)
             menu_enter(app);
         break;
     case SDLK_ESCAPE:
-    case SDLK_F10:
         if (!repeated)
             ui_close_menu(&app->ui);
         break;
@@ -370,6 +369,13 @@ void input_handle_event(struct App *app, const SDL_Event *event)
             app_toggle_fullscreen(app);
         return;
     }
+    /* F10: the next scaling mode, anywhere.  The original's F10 opened the
+     * menu bar like Esc; the remake gives it to scaling (08-remake.md). */
+    if (key == SDLK_F10) {
+        if (!repeated)
+            app_cycle_scaling(app);
+        return;
+    }
     if (app->intro.active)
         return;
     if (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN) {
@@ -381,9 +387,8 @@ void input_handle_event(struct App *app, const SDL_Event *event)
         return;
     }
 
-    /* F10, or Escape with no window open, opens the menu bar. */
-    if (app->ui.view == UI_VIEW_GAME &&
-        (key == SDLK_F10 || key == SDLK_ESCAPE)) {
+    /* Escape with no window open opens the menu bar. */
+    if (app->ui.view == UI_VIEW_GAME && key == SDLK_ESCAPE) {
         if (!repeated)
             ui_toggle_menu(&app->ui);
         return;

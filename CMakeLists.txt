@@ -92,6 +92,7 @@ set(TSW_SOURCES
     src/render_windows.c
     src/audio.c
     src/options.c
+    src/scaling.c
     src/input.c
     src/ui.c
     src/log.c
@@ -158,6 +159,9 @@ if(BUILD_TESTING)
 
     tsw_test(text_layout tests/test_text_layout.c src/text_layout.c)
     add_test(NAME text_layout COMMAND test_text_layout)
+
+    tsw_test(scaling tests/test_scaling.c src/scaling.c)
+    add_test(NAME scaling COMMAND test_scaling)
 
     tsw_test(battle tests/test_battle.c ${GAME_CORE})
     add_test(NAME battle COMMAND test_battle)

@@ -155,6 +155,20 @@ void app_toggle_fullscreen(App *app)
     save_options(app);
 }
 
+void app_cycle_scaling(App *app)
+{
+    if (!app) return;
+    static const ITextId NAMES[SCALE_COUNT] = {
+        ITX_SCALING_SHARP, ITX_SCALING_INTEGER, ITX_SCALING_FIT
+    };
+    int next = ((int)app->options.scaling + 1) % SCALE_COUNT;
+    if (next < 0) next = SCALE_SHARP;
+    app->options.scaling = (ScaleMode)next;
+    app->render.scaling = app->options.scaling;
+    log_add(&app->log, tx(ITX_LOG_SCALING), tx(NAMES[next]));
+    save_options(app);
+}
+
 void app_set_sound(App *app, bool on)
 {
     if (!app) return;
@@ -655,6 +669,7 @@ bool app_init(App *app, const char *data_dir, const char *save_path,
         cleanup_partial(app);
         return false;
     }
+    app->render.scaling = app->options.scaling;
     if (!assets_init(&app->assets, app->render.renderer, data_dir,
                      font_path, err, errsz)) {
         cleanup_partial(app);

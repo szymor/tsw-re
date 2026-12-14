@@ -86,6 +86,10 @@ controls.5	C / K\ttrả lời câu hỏi
 controls.6	1 2 3\tlễ vật ở bàn thờ
 controls.7	PgUp / PgDn\tcuộn nhật ký
 controls.8	F11 / Alt+Enter\ttoàn màn hình
+controls.9	F10\tphóng to: sắc nét, số nguyên, vừa khít
+scaling.sharp	sắc nét
+scaling.integer	số nguyên
+scaling.fit	vừa khít
 about.commit	commit %s
 about.remake	Bản làm lại trung thành của Tower of the Sorcerer 1.2
 about.author	tác giả: vamastah, 2026
@@ -144,3 +148,4 @@ log.new_game_failed	Không thể chơi mới: %s
 log.options_failed	Không thể ghi %s
 log.item_passive	%s tự phát huy tác dụng.
 log.inventory	Đã mở túi đồ.
+log.scaling	Phóng to: %s

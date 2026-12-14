@@ -22,6 +22,7 @@ void options_defaults(Options *o)
     o->speed = EVM_SPEED_MIDDLE;
     o->text = OPT_TEXT_NORMAL;
     o->fullscreen = false;
+    o->scaling = SCALE_SHARP;
     o->language[0] = '\0';             /* the system's language */
 }
 
@@ -76,6 +77,10 @@ bool options_load(Options *o, const char *path)
             o->sound = b;
         } else if (!strcmp(k, "fullscreen") && b >= 0) {
             o->fullscreen = b != 0;
+        } else if (!strcmp(k, "scaling")) {
+            int m = scale_mode_from_name(v);
+            if (m >= 0)
+                o->scaling = (ScaleMode)m;
         } else if (!strcmp(k, "music") && b >= 0) {
             o->music = b;
         } else if (!strcmp(k, "speed")) {
@@ -103,11 +108,13 @@ bool options_save(const Options *o, const char *path)
     int n = snprintf(text, sizeof(text),
                      "# " TSW_TITLE " options\n"
                      "sound = %s\nmusic = %s\nspeed = %s\ntext = %s\n"
-                     "fullscreen = %s\n%s%s%s",
+                     "fullscreen = %s\nscaling = %s\n%s%s%s",
                      o->sound ? "on" : "off", o->music ? "on" : "off",
                      o->speed == EVM_SPEED_HIGH ? "high"
                      : o->speed == EVM_SPEED_LOW ? "low" : "middle",
                      TEXT_NAMES[o->text], o->fullscreen ? "on" : "off",
+                     scale_mode_name(o->scaling) ? scale_mode_name(o->scaling)
+                                                 : "sharp",
                      o->language[0] ? "language = " : "", o->language,
                      o->language[0] ? "\n" : "");
     if (n <= 0 || (size_t)n >= sizeof(text))

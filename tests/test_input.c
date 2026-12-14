@@ -286,12 +286,12 @@ int main(void)
     CHECK(game_x(&app.game) == dead_x && game_y(&app.game) == dead_y);
     key(&app, SDLK_RETURN);                     /* dead: no inventory */
     CHECK(app.ui.view == UI_VIEW_GAME);
-    key(&app, SDLK_F10);                        /* the menu still opens */
+    key(&app, SDLK_ESCAPE);                     /* the menu still opens */
     CHECK(app.ui.view == UI_VIEW_MENU && app.ui.menu_tab == UI_TAB_GAME);
     key(&app, SDLK_ESCAPE);
     CHECK(app.ui.view == UI_VIEW_GAME);
 
-    /* Esc (or F10) opens the menu bar on the Game menu; New game asks,
+    /* Esc opens the menu bar on the Game menu; New game asks,
      * opening on No. */
     place(&app, 3, 2, 2);
     state_set(&app.game.state, ST_LIFE, 1);
@@ -312,12 +312,48 @@ int main(void)
     CHECK(game_x(&app.game) == 5 && game_y(&app.game) == 10);
     CHECK(game_stat(&app.game, ST_LIFE) == 1000);
 
-    key(&app, SDLK_F10);
+    key(&app, SDLK_ESCAPE);
     CHECK(app.ui.view == UI_VIEW_MENU);
-    key_event(&app, SDLK_F10, true);
+    key_event(&app, SDLK_ESCAPE, true);
     CHECK(app.ui.view == UI_VIEW_MENU);
-    key_event(&app, SDLK_F10, false);
+    key_event(&app, SDLK_ESCAPE, false);
     CHECK(app.ui.view == UI_VIEW_GAME);
+
+    /* F10 cycles the scaling (sharp, integer, fit), in the game and in
+     * the menu alike, and opens no menu; a held key does not repeat. */
+    CHECK(app.options.scaling == SCALE_SHARP);
+    key(&app, SDLK_F10);
+    CHECK(app.options.scaling == SCALE_INTEGER &&
+          app.render.scaling == SCALE_INTEGER);
+    CHECK(app.ui.view == UI_VIEW_GAME);
+    key_event(&app, SDLK_F10, true);
+    CHECK(app.options.scaling == SCALE_INTEGER);
+    key(&app, SDLK_ESCAPE);
+    key(&app, SDLK_F10);
+    CHECK(app.options.scaling == SCALE_FIT && app.ui.view == UI_VIEW_MENU);
+    key(&app, SDLK_F10);
+    CHECK(app.options.scaling == SCALE_SHARP);
+    key(&app, SDLK_ESCAPE);
+    CHECK(app.ui.view == UI_VIEW_GAME);
+
+    /* options.ini keeps the mode; a bad value leaves the default. */
+    {
+        Options o, back;
+        options_defaults(&o);
+        o.scaling = SCALE_FIT;
+        CHECK(options_save(&o, "test_input_options.ini"));
+        CHECK(options_load(&back, "test_input_options.ini"));
+        CHECK(back.scaling == SCALE_FIT);
+        FILE *f = fopen("test_input_options.ini", "w");
+        CHECK(f != NULL);
+        if (f) {
+            fputs("scaling = stretch\n", f);
+            fclose(f);
+        }
+        CHECK(options_load(&back, "test_input_options.ini"));
+        CHECK(back.scaling == SCALE_SHARP);
+        remove("test_input_options.ini");
+    }
 
     /* Game: New game, Load, Save, Ranking, Quit. */
     key(&app, SDLK_ESCAPE);

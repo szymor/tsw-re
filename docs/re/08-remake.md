@@ -42,6 +42,7 @@ src/
   input.h/.c          keys, menus, movement
   ui.h/.c             menu bar, submenus, confirmations
   options.h/.c        options.ini (sound, music, speed, text size, language)
+  scaling.h/.c        the canvas's place in the window (pure logic)
   ranking.h/.c        Form2's ranking files (03)
   messages.h/.c       the game text, data/text/<lang>/ (18)
   itext.h             the remake's own interface text and its keys
@@ -328,3 +329,13 @@ the drains cover it (`docs/re/tools/README.md`).
     the space after `ListBox2[0xd7]`, so the label runs into the attack
     value ("Offense120") in every language.  The remake puts the space in
     every row.
+27. **Scaling and F10:** the 640×480 canvas is drawn into a texture and
+    presented in one of three modes, cycled with `F10` and kept in
+    `options.ini` (`scaling = sharp | integer | fit`): *sharp* (the
+    default) enlarges it with nearest by the largest whole factor that
+    fits, then with linear to the largest size that fits; *integer* stops
+    at the whole factor; *fit* goes there with linear alone.  The window
+    asks for high pixel density, so the factor is in the screen's real
+    pixels, and cannot shrink below 640×480.  The original's `F10`
+    opened the menu bar like `Esc`; the remake's menu opens with `Esc`
+    only.

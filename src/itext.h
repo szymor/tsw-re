@@ -122,6 +122,12 @@
     X(CONTROLS_7,         "controls.7",         "PgUp / PgDn\tscroll the log")\
     X(CONTROLS_8,         "controls.8",                                     \
       "F11 / Alt+Enter\tfullscreen")                                        \
+    X(CONTROLS_9,         "controls.9",                                     \
+      "F10\tscaling: sharp, integer, fit")                                  \
+    /* F10's scaling modes, for log.scaling. */                             \
+    X(SCALING_SHARP,      "scaling.sharp",      "sharp")                    \
+    X(SCALING_INTEGER,    "scaling.integer",    "integer")                  \
+    X(SCALING_FIT,        "scaling.fit",        "fit")                      \
     /* Help > About (the title and the commit hash are not translated). */  \
     X(ABOUT_COMMIT,       "about.commit",       "commit %s")                \
     X(ABOUT_REMAKE,       "about.remake",                                   \
@@ -212,7 +218,8 @@
     X(LOG_NEW_GAME_FAILED, "log.new_game_failed", "New game failed: %s")    \
     X(LOG_OPTIONS_FAILED, "log.options_failed", "Cannot write %s")          \
     X(LOG_ITEM_PASSIVE,   "log.item_passive",   "The %s works by itself.")  \
-    X(LOG_INVENTORY,      "log.inventory",      "Inventory opened.")
+    X(LOG_INVENTORY,      "log.inventory",      "Inventory opened.")         \
+    X(LOG_SCALING,        "log.scaling",        "Scaling: %s")
 
 typedef enum {
 #define ITEXT_ENUM(id, key, en) ITX_##id,

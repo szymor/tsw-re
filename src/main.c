@@ -56,7 +56,7 @@ static void print_usage(const char *argv0)
     printf("  --inspect-save <f> Parse an original save and print its state\n");
     printf("  --replay <script>  Run a deterministic move/assert script\n");
     printf("  --screenshot <png> Render one frame, save it, and exit\n");
-    printf("  --menu             Open the F10 menu before the screenshot\n");
+    printf("  --menu             Open the menu bar before the screenshot\n");
     printf("  --menu-view <v>    Debug: open menu, save or load view\n");
     printf("  --inventory        Debug: open the inventory before screenshot\n");
     printf("  --no-intro         Skip the open0.bmp launch intro\n");
@@ -70,7 +70,7 @@ static void print_usage(const char *argv0)
     printf("  --version          Print version and exit\n");
     printf("  --help             Show this help\n");
     printf("\n");
-    printf("Controls: arrows move the debug player, F10 opens the menu,\n");
+    printf("Controls: arrows move the debug player, Esc opens the menu, F10 scaling,\n");
     printf("Enter is reserved for item use/dialogue confirmation.\n");
 }
 
