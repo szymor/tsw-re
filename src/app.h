@@ -12,7 +12,7 @@
 #include "options.h"
 #include "ui.h"
 
-#include <SDL3/SDL.h>
+#include "backend.h"
 
 #include <stdbool.h>
 #include <stddef.h>

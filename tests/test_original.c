@@ -18,7 +18,7 @@
 #include "save.h"
 #include "state.h"
 
-#include <SDL3/SDL.h>
+#include "backend.h"
 
 #include <stdio.h>
 #include <stdlib.h>

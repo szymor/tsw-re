@@ -5,10 +5,43 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-find_package(SDL3 3.2 CONFIG REQUIRED)
-find_package(SDL3_image 3.0 CONFIG REQUIRED)
-find_package(SDL3_ttf 3.0 CONFIG REQUIRED)
-find_package(SDL3_mixer 3.0 CONFIG REQUIRED)
+# The libraries under the game: SDL3, or SDL 2 for systems without it
+# (src/backend.h).  tsw_sdl is SDL itself, tsw_sdl_all also its image, font
+# and mixer libraries.
+set(TSW_BACKEND SDL3 CACHE STRING "SDL3 (default) or SDL2 (Linux only)")
+set_property(CACHE TSW_BACKEND PROPERTY STRINGS SDL3 SDL2)
+
+if(TSW_BACKEND STREQUAL "SDL3")
+    find_package(SDL3 3.2 CONFIG REQUIRED)
+    find_package(SDL3_image 3.0 CONFIG REQUIRED)
+    find_package(SDL3_ttf 3.0 CONFIG REQUIRED)
+    find_package(SDL3_mixer 3.0 CONFIG REQUIRED)
+    add_library(tsw_sdl INTERFACE)
+    target_link_libraries(tsw_sdl INTERFACE SDL3::SDL3)
+    add_library(tsw_sdl_all INTERFACE)
+    target_link_libraries(tsw_sdl_all INTERFACE tsw_sdl
+        SDL3_image::SDL3_image SDL3_ttf::SDL3_ttf SDL3_mixer::SDL3_mixer)
+    set(TSW_AUDIO_SOURCE src/audio.c)
+elseif(TSW_BACKEND STREQUAL "SDL2")
+    if(WIN32)
+        message(FATAL_ERROR "The SDL2 backend is for Linux; use SDL3")
+    endif()
+    # pkg-config: distributions' SDL 2 packages do not all have CMake files.
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2>=2.0.18)
+    pkg_check_modules(SDL2_LIBS REQUIRED IMPORTED_TARGET
+        SDL2_image>=2.0.2 SDL2_ttf>=2.20.0 SDL2_mixer>=2.0.2)
+    add_library(tsw_sdl STATIC src/sdl2/compat.c src/sdl2/compat_fs.c)
+    target_compile_definitions(tsw_sdl PUBLIC TSW_SDL2)
+    target_compile_options(tsw_sdl PRIVATE -Wall -Wextra -Wpedantic)
+    target_link_libraries(tsw_sdl PUBLIC PkgConfig::SDL2)
+    add_library(tsw_sdl_all STATIC src/sdl2/compat_ttf.c)
+    target_compile_options(tsw_sdl_all PRIVATE -Wall -Wextra -Wpedantic)
+    target_link_libraries(tsw_sdl_all PUBLIC tsw_sdl PkgConfig::SDL2_LIBS)
+    set(TSW_AUDIO_SOURCE src/sdl2/audio_sdl2.c)
+else()
+    message(FATAL_ERROR "TSW_BACKEND is '${TSW_BACKEND}': use SDL3 or SDL2")
+endif()
 
 set(LUA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/lua)
 set(LUA_SOURCES
@@ -67,11 +100,11 @@ function(tsw_target target)
     endif()
 endfunction()
 
-# A test: its sources, SDL3 (fileio) and Lua.
+# A test: its sources, SDL (fileio) and Lua.
 function(tsw_test name)
     add_executable(test_${name} ${ARGN} src/fileio.c)
     tsw_target(test_${name})
-    target_link_libraries(test_${name} PRIVATE SDL3::SDL3 lua54)
+    target_link_libraries(test_${name} PRIVATE tsw_sdl lua54)
 endfunction()
 
 set(TSW_SOURCES
@@ -90,7 +123,8 @@ set(TSW_SOURCES
     src/widgets.c
     src/text_layout.c
     src/render_windows.c
-    src/audio.c
+    src/audio_names.c
+    ${TSW_AUDIO_SOURCE}
     src/options.c
     src/scaling.c
     src/input.c
@@ -126,10 +160,7 @@ tsw_target(tsw-re)
 add_dependencies(tsw-re tsw_commit_header)
 target_include_directories(tsw-re PRIVATE "${TSW_GENERATED_DIR}")
 target_link_libraries(tsw-re PRIVATE
-    SDL3::SDL3
-    SDL3_image::SDL3_image
-    SDL3_ttf::SDL3_ttf
-    SDL3_mixer::SDL3_mixer
+    tsw_sdl_all
     lua54
 )
 if(WIN32)
@@ -205,14 +236,15 @@ if(BUILD_TESTING)
     tsw_test(input tests/test_input.c ${TSW_SOURCES})
     target_compile_definitions(test_input PRIVATE
         TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(test_input PRIVATE
-        SDL3_image::SDL3_image
-        SDL3_ttf::SDL3_ttf
-        SDL3_mixer::SDL3_mixer
-    )
+    target_link_libraries(test_input PRIVATE tsw_sdl_all)
     add_dependencies(test_input tsw_commit_header)
     target_include_directories(test_input PRIVATE "${TSW_GENERATED_DIR}")
     add_test(NAME input COMMAND test_input)
+
+    # For tools/compare_backends.sh, not built by default.
+    add_executable(text_sizes EXCLUDE_FROM_ALL tools/text_sizes.c)
+    tsw_target(text_sizes)
+    target_link_libraries(text_sizes PRIVATE tsw_sdl_all)
 endif()
 
 if(WIN32)
@@ -263,5 +295,9 @@ else()
     set(CPACK_GENERATOR TGZ)
     set(CPACK_PACKAGE_FILE_NAME
         tsw-re-${TSW_VERSION_STRING}-linux-${CMAKE_SYSTEM_PROCESSOR})
+    if(TSW_BACKEND STREQUAL "SDL2")
+        # Not "tsw-re-*": CI releases everything of that name.
+        string(PREPEND CPACK_PACKAGE_FILE_NAME sdl2-)
+    endif()
 endif()
 include(CPack)

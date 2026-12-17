@@ -1,7 +1,7 @@
 #ifndef TSW_INPUT_H
 #define TSW_INPUT_H
 
-#include <SDL3/SDL.h>
+#include "backend.h"
 
 struct App;
 

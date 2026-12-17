@@ -17,7 +17,7 @@
 #include "event_engine.h"
 #include "event_vm.h"
 
-#include <SDL3/SDL.h>
+#include "backend.h"
 
 #include <stdio.h>
 #include <stdlib.h>

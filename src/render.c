@@ -11,8 +11,8 @@
 #include "ui.h"
 #include "widgets.h"
 
-#include <SDL3_image/SDL_image.h>
-#include <SDL3_ttf/SDL_ttf.h>
+#include "backend_image.h"
+#include "backend_ttf.h"
 
 #include <stdio.h>
 

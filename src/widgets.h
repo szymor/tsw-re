@@ -6,8 +6,8 @@
  * original puts its controls (19-windows.md); only the look is the
  * remake's.  All windows use these so they share one look. */
 
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
+#include "backend.h"
+#include "backend_ttf.h"
 
 #include <stdbool.h>
 

@@ -134,6 +134,21 @@ LD_LIBRARY_PATH=~/opt/sdl3/lib SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
     ctest --test-dir build --output-on-failure
 ```
 
+### With SDL 2
+
+SDL3 is the default.  For a Linux system without it, the game also builds on
+SDL 2 ≥ 2.0.18, SDL2_image, SDL2_ttf ≥ 2.20 and SDL2_mixer (Ubuntu 24.04:
+`libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev`, and
+`pkg-config`):
+
+```sh
+cmake -S . -B build-sdl2 -G Ninja -DTSW_BACKEND=SDL2
+cmake --build build-sdl2
+```
+
+It looks and plays the same.  `tools/compare_backends.sh` builds both, tests
+them and lists any difference in text sizes and screenshots.
+
 ## Build (Windows)
 
 The Windows build is cross-compiled on Linux with MinGW-w64.  It needs
@@ -157,7 +172,9 @@ runs on Windows 10 and later.
 in an Arch Linux container (it has the SDL3 packages): the Linux build and
 its tests, the Windows cross-build (`tools/build_windows.sh test package`),
 and a start of the zipped game on a Windows runner (`--screenshot`).  The
-`.tar.gz` and the `.zip` are kept as the run's artifacts.  When all of it
+`.tar.gz` and the `.zip` are kept as the run's artifacts.  A separate job
+builds and tests the SDL 2 version on Ubuntu 24.04; its `sdl2-*.tar.gz` is an
+artifact of the run too, but is never released.  When all of it
 passes on `master`, they become the pre-release `continuous`
 (<https://github.com/szymor/tsw-re/releases/tag/continuous>), which each
 such build replaces, tag and all, so only the latest one is there.

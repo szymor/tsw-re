@@ -9,7 +9,9 @@ Original game: Maho no To by NAO (PC-98, 1996).
 Running
 -------
 Windows: start tsw-re.exe.  Keep the data folder beside it.
-Linux:   run bin/tsw-re (needs SDL3, SDL3_image, SDL3_ttf, SDL3_mixer).
+Linux:   run bin/tsw-re (needs SDL3, SDL3_image, SDL3_ttf, SDL3_mixer;
+         a package named sdl2-... needs SDL2, SDL2_image, SDL2_ttf and
+         SDL2_mixer instead).
 
 The game is played with the keyboard: the arrows move, Enter uses items,
 Esc opens the menu (Help > Controls lists the rest).

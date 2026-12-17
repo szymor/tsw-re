@@ -3,7 +3,7 @@
 #endif
 #include "assets.h"
 
-#include <SDL3_image/SDL_image.h>
+#include "backend_image.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -189,19 +189,6 @@ static bool fc_match(const char *cmd, FontFile *out)
     out->face = atoi(index);
     return true;
 #endif
-}
-
-static TTF_Font *open_face(const char *path, int face, float size)
-{
-    SDL_PropertiesID props = SDL_CreateProperties();
-    if (!props)
-        return NULL;
-    SDL_SetStringProperty(props, TTF_PROP_FONT_CREATE_FILENAME_STRING, path);
-    SDL_SetFloatProperty(props, TTF_PROP_FONT_CREATE_SIZE_FLOAT, size);
-    SDL_SetNumberProperty(props, TTF_PROP_FONT_CREATE_FACE_NUMBER, face);
-    TTF_Font *font = TTF_OpenFontWithProperties(props);
-    SDL_DestroyProperties(props);
-    return font;
 }
 
 /* A collection (.ttc) holds the Chinese, Japanese and Korean cuts of one

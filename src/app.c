@@ -12,7 +12,7 @@
 #include "save.h"
 #include "version.h"
 
-#include <SDL3_image/SDL_image.h>
+#include "backend_image.h"
 
 #include <stdio.h>
 #include <stdlib.h>

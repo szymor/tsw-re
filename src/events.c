@@ -5,7 +5,7 @@
 #include "fileio.h"
 #include "state.h"
 
-#include <SDL3/SDL.h>
+#include "backend.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -11,6 +11,10 @@
 #   release  after all of them pass on master: the packages as the rolling
 #            pre-release "continuous", replacing the previous one and its tag
 #
+#   linux-sdl2  the optional SDL 2 build (TSW_BACKEND=SDL2), its tests and
+#            one frame.  Its package is named sdl2-*, not tsw-re-*, so the
+#            release never picks it up, and the release does not wait for it
+#
 # The packages are uploaded as they are (archive: false), not zipped again.
 name: build
 
@@ -51,6 +55,45 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           path: build/tsw-re-*.tar.gz
+          archive: false
+          if-no-files-found: error
+
+  linux-sdl2:
+    # Pinned: this Ubuntu has SDL 2 itself.  Arch (and newer distributions)
+    # have sdl2-compat, which runs on SDL3.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install the build tools and SDL 2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential \
+              cmake ninja-build pkg-config libsdl2-dev libsdl2-image-dev \
+              libsdl2-ttf-dev libsdl2-mixer-dev
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DTSW_BACKEND=SDL2
+          cmake --build build
+      - name: Test
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+          TSW_NO_AUDIO: '1'
+        run: ctest --test-dir build --output-on-failure
+      - name: Start the game and draw one frame
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          build/tsw-re --data-dir data --no-intro --save-dir "$RUNNER_TEMP" \
+              --screenshot "$RUNNER_TEMP/shot.png"
+          test -s "$RUNNER_TEMP/shot.png"
+      - name: Package
+        run: cd build && cpack --config CPackConfig.cmake
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/sdl2-tsw-re-*.tar.gz
           archive: false
           if-no-files-found: error
 

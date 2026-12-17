@@ -1,7 +1,7 @@
 #ifndef TSW_RENDER_H
 #define TSW_RENDER_H
 
-#include <SDL3/SDL.h>
+#include "backend.h"
 
 #include "scaling.h"
 

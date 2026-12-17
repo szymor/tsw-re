@@ -1,8 +1,8 @@
 #ifndef TSW_ASSETS_H
 #define TSW_ASSETS_H
 
-#include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
+#include "backend.h"
+#include "backend_ttf.h"
 
 #include <stdbool.h>
 #include <stddef.h>

@@ -1,7 +1,7 @@
 #ifndef TSW_AUDIO_H
 #define TSW_AUDIO_H
 
-/* Sound output (SDL3_mixer): the original's WAV sounds and its MIDI tunes
+/* Sound output (SDL3_mixer; SDL2_mixer in the SDL 2 build): the original's WAV sounds and its MIDI tunes
  * pre-rendered to Ogg Vorbis by tools/convert_assets.py (data/audio/).
  * One track per original MediaPlayer, so a sound replayed restarts as the
  * original's did; the BGM loops (mediaplayer5onnotify replays it). */

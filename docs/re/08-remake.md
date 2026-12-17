@@ -20,7 +20,7 @@ README.
   overlays.
 * The original's art and sound, converted (`data/`).
 * **C11 + SDL3** (SDL3_image, SDL3_ttf, SDL3_mixer), CMake, one code path
-  for every platform.
+  for every platform.  Optionally SDL 2 on Linux (decision 28).
 
 ## Source layout
 
@@ -32,7 +32,9 @@ src/
   map.h/.c            the 6273-byte map block (02)
   save.h/.c           saves in the original format (03)
   game.h/.c           new game, load, snapshot
-  fileio.h/.c         files and folders through SDL3 (UTF-8, atomic saves)
+  fileio.h/.c         files and folders through SDL (UTF-8, atomic saves)
+  backend*.h          SDL3, or the SDL 2 layer with SDL3's names
+  sdl2/               that layer: compat*.h/.c, and audio on SDL2_mixer
   assets.h/.c         pictures, atlases and fonts
   render.h/.c         the canvas, panels, map, console
   render_windows.h/.c the original's windows (19), the menus, About
@@ -50,7 +52,7 @@ src/
   items.h/.c          item and equipment names and icons
   battle.h/.c         the Orb of the Hero's rows; monsters.c: the table (06)
   intro.h/.c          the open0.bmp launch intro
-  audio.h/.c          sounds and tunes (20)
+  audio.h/.c          sounds and tunes (20); audio_names.h/.c: their files
   replay.h/.c         deterministic replay scripts, headless
   events.h/.c         the event runtime wrapper
   event_vm.h/.c       the original's 6-byte command VM (12)
@@ -339,3 +341,12 @@ the drains cover it (`docs/re/tools/README.md`).
     pixels, and cannot shrink below 640×480.  The original's `F10`
     opened the menu bar like `Esc`; the remake's menu opens with `Esc`
     only.
+28. **SDL 2 beside SDL3:** SDL3 is the default, and what the releases are
+    built with.  `-DTSW_BACKEND=SDL2` builds the game on SDL 2 for Linux
+    systems without SDL3.  The code is written once, against SDL3's API
+    (`src/backend.h`); `src/sdl2/` supplies those names on SDL 2, with
+    what it lacks: files, folders and dates (POSIX), fallback fonts and
+    the sound (`audio_sdl2.c`).  A new SDL3 call needs its line there; CI
+    builds and tests both, and does not release the SDL 2 package.
+    `tools/compare_backends.sh` compares their text sizes and
+    screenshots.

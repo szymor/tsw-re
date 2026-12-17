@@ -1,7 +1,7 @@
 #ifndef TSW_FILEIO_H
 #define TSW_FILEIO_H
 
-/* Files and folders through SDL3, the same code on every platform: paths
+/* Files and folders through SDL (backend.h), the same code on every platform: paths
  * are UTF-8 (on Windows too), and a write replaces its file in one step.
  * Callers read a whole file and parse it from memory. */
 
