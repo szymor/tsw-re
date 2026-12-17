@@ -71,8 +71,10 @@ static void print_usage(const char *argv0)
     printf("  --version          Print version and exit\n");
     printf("  --help             Show this help\n");
     printf("\n");
-    printf("Controls: arrows move the debug player, Esc opens the menu, F10 scaling,\n");
-    printf("Enter is reserved for item use/dialogue confirmation.\n");
+    printf("Keys: arrows move and choose, Enter opens the items and confirms, Esc opens\n"
+           "the menu and cancels, Y/N answer a question (letters by language), 1 2 3 pick\n"
+           "the altar's offers, PgUp/PgDn scroll the log, F10 scaling, F11 or Alt+Enter\n"
+           "fullscreen.  The numpad works too: with Num Lock its digits, else its arrows.\n");
 }
 
 int main(int argc, char **argv)

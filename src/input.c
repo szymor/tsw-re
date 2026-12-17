@@ -120,6 +120,22 @@ static bool is_arrow(SDL_Keycode key)
            key == SDLK_RIGHT;
 }
 
+/* The numpad, as Windows gave it to the original: with Num Lock its digits,
+ * without it the arrows and PageUp/PageDown.  Other keys as they are. */
+static SDL_Keycode numpad_key(SDL_Keycode key, bool num_lock)
+{
+    switch (key) {
+    case SDLK_KP_1: return num_lock ? SDLK_1 : key;
+    case SDLK_KP_2: return num_lock ? SDLK_2 : SDLK_DOWN;
+    case SDLK_KP_3: return num_lock ? SDLK_3 : SDLK_PAGEDOWN;
+    case SDLK_KP_4: return num_lock ? key : SDLK_LEFT;
+    case SDLK_KP_6: return num_lock ? key : SDLK_RIGHT;
+    case SDLK_KP_8: return num_lock ? key : SDLK_UP;
+    case SDLK_KP_9: return num_lock ? key : SDLK_PAGEUP;
+    default: return key;
+    }
+}
+
 static Uint64 walk_interval(const App *app)
 {
     return (Uint64)event_vm_speed_interval_ms(app->options.speed);
@@ -136,21 +152,24 @@ static void walk_step(App *app, SDL_Keycode key)
     }
 }
 
-/* The released arrow stops the walk, unless another one is still held:
- * that one takes over. */
+/* The released arrow stops the walk, unless one is still held (on either
+ * block of keys): that one takes over. */
 static void walk_release(App *app, SDL_Keycode key)
 {
     if (key != app->walk_key)
         return;
     app->walk_key = 0;
     const bool *down = SDL_GetKeyboardState(NULL);
-    static const SDL_Keycode ARROWS[4] = {
-        SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT
+    bool num_lock = (SDL_GetModState() & SDL_KMOD_NUM) != 0;
+    static const struct { SDL_Keycode key; SDL_Scancode pad; } ARROWS[4] = {
+        { SDLK_UP, SDL_SCANCODE_KP_8 }, { SDLK_DOWN, SDL_SCANCODE_KP_2 },
+        { SDLK_LEFT, SDL_SCANCODE_KP_4 }, { SDLK_RIGHT, SDL_SCANCODE_KP_6 },
     };
     for (int i = 0; down && i < 4; i++) {
-        SDL_Scancode sc = SDL_GetScancodeFromKey(ARROWS[i], NULL);
-        if (ARROWS[i] != key && sc != SDL_SCANCODE_UNKNOWN && down[sc]) {
-            app->walk_key = ARROWS[i];
+        SDL_Scancode sc = SDL_GetScancodeFromKey(ARROWS[i].key, NULL);
+        if ((sc != SDL_SCANCODE_UNKNOWN && down[sc]) ||
+            (!num_lock && down[ARROWS[i].pad])) {
+            app->walk_key = ARROWS[i].key;
             break;
         }
     }
@@ -245,7 +264,6 @@ static void handle_menu(App *app, SDL_Keycode key, bool repeated)
         break;
     case SDLK_RETURN:
     case SDLK_KP_ENTER:
-    case SDLK_SPACE:
         if (!repeated)
             menu_enter(app);
         break;
@@ -306,7 +324,7 @@ static int confirm_key(App *app, SDL_Keycode key, bool repeated)
         return 1;
     if (key == (SDL_Keycode)itext_keycode(ITX_KEY_NO) || key == SDLK_ESCAPE)
         return 0;
-    if (key == SDLK_RETURN || key == SDLK_KP_ENTER || key == SDLK_SPACE)
+    if (key == SDLK_RETURN || key == SDLK_KP_ENTER)
         return ui->confirm_yes ? 1 : 0;
     return -1;
 }
@@ -350,14 +368,17 @@ void input_handle_event(struct App *app, const SDL_Event *event)
         return;
     }
     if (event->type == SDL_EVENT_KEY_UP) {
-        if (is_arrow(event->key.key))
-            walk_release(app, event->key.key);
+        /* Whatever Num Lock is now: it may have changed since the press. */
+        SDL_Keycode up = numpad_key(event->key.key, false);
+        if (is_arrow(up))
+            walk_release(app, up);
         return;
     }
     if (event->type != SDL_EVENT_KEY_DOWN)
         return;
 
-    SDL_Keycode key = event->key.key;
+    SDL_Keycode key = numpad_key(event->key.key,
+                                 (event->key.mod & SDL_KMOD_NUM) != 0);
     bool repeated = event->key.repeat;
 
     /* F11 / Alt+Enter: fullscreen, anywhere (also in the intro and in a
@@ -429,7 +450,7 @@ void input_handle_event(struct App *app, const SDL_Event *event)
     case UI_VIEW_CONTROLS:
     case UI_VIEW_ABOUT:
         if (!repeated && (key == SDLK_ESCAPE || key == SDLK_RETURN ||
-                          key == SDLK_KP_ENTER || key == SDLK_SPACE))
+                          key == SDLK_KP_ENTER))
             ui_back(&app->ui);
         return;
     case UI_VIEW_FORECAST:

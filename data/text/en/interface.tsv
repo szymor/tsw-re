@@ -85,8 +85,8 @@ controls.4	Left / Right\tanswers, menus, areas
 controls.5	Y / N\tanswer a question
 controls.6	1 2 3\tthe altar's offers
 controls.7	PgUp / PgDn\tscroll the log
-controls.8	F11 / Alt+Enter\tfullscreen
-controls.9	F10\tscaling: sharp, integer, fit
+controls.8	F10\tscaling: sharp, integer, fit
+controls.9	F11 / Alt+Enter\tfullscreen
 scaling.sharp	sharp
 scaling.integer	integer
 scaling.fit	fit

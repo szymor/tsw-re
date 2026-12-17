@@ -601,7 +601,7 @@ static void draw_ending_hint(App *app)
 
 /* Phase 8: Panel2 (a raised TPanel) with Image34 (the "Go to the back
  * side" picture, stretched), at syokidata0's bounds: (454, 356) 184x40,
- * the picture at (2, 2) 180x36 inside.  A click (Enter/Space in the
+ * the picture at (2, 2) 180x36 inside.  A click (Enter in the
  * remake) is image34click. */
 static void draw_ending_button(App *app)
 {

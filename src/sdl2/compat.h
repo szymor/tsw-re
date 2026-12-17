@@ -179,6 +179,7 @@ bool SDL_GetDateTimeLocalePreferences(SDL_DateFormat *df, SDL_TimeFormat *tf);
     ((void)(window), SDL_SetTextInputRect(rect))
 #define SDL_KMOD_ALT KMOD_ALT
 #define SDL_KMOD_LALT KMOD_LALT
+#define SDL_KMOD_NUM KMOD_NUM
 #define SDLK_A SDLK_a
 #define SDLK_N SDLK_n
 #define SDLK_T SDLK_t

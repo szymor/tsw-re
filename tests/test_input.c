@@ -146,7 +146,6 @@ int main(void)
     app.intro.active = true;
     key(&app, SDLK_ESCAPE);
     key(&app, SDLK_RETURN);
-    key(&app, SDLK_SPACE);
     CHECK(app.intro.active);
     app.intro.active = false;
 
@@ -180,6 +179,26 @@ int main(void)
         fake_now_ms += 1000;
         input_update(&app);
         CHECK(game_y(&app.game) == 2);
+        place(&app, 1, 5, 5);
+
+        /* The numpad's 8 is Up without Num Lock, and nothing on the map
+         * with it.  Its release stops the walk whatever Num Lock is. */
+        settle(&app);
+        SDL_Event pad;
+        SDL_zero(pad);
+        pad.type = SDL_EVENT_KEY_DOWN;
+        pad.key.key = SDLK_KP_8;
+        pad.key.mod = SDL_KMOD_NUM;
+        input_handle_event(&app, &pad);
+        CHECK(game_y(&app.game) == 5 && app.walk_key == 0);
+        pad.key.mod = 0;
+        input_handle_event(&app, &pad);
+        CHECK(game_y(&app.game) == 4 && app.walk_key == SDLK_UP);
+        pad.type = SDL_EVENT_KEY_UP;
+        pad.key.mod = SDL_KMOD_NUM;
+        input_handle_event(&app, &pad);
+        CHECK(app.walk_key == 0);
+        settle(&app);
         place(&app, 1, 5, 5);
         state_compute_checksums(&app.game.state);
     }

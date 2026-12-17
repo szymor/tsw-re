@@ -85,8 +85,8 @@ controls.4	← / →\t返事、メニュー、エリア
 controls.5	Y / N\t質問に答える
 controls.6	1 2 3\t祭壇の願い
 controls.7	PgUp / PgDn\tログのスクロール
-controls.8	F11 / Alt+Enter\t全画面表示
-controls.9	F10\t拡大方式: シャープ、整数倍、フィット
+controls.8	F10\t拡大方式: シャープ、整数倍、フィット
+controls.9	F11 / Alt+Enter\t全画面表示
 scaling.sharp	シャープ
 scaling.integer	整数倍
 scaling.fit	フィット

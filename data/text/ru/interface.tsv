@@ -85,8 +85,8 @@ controls.4	Влево / Вправо\tответы, меню, зоны
 controls.5	Y / N\tответ на вопрос
 controls.6	1 2 3\tдары алтаря
 controls.7	PgUp / PgDn\tпрокрутка журнала
-controls.8	F11 / Alt+Enter\tполный экран
-controls.9	F10\tмасштаб: чёткий, целый, по размеру
+controls.8	F10\tмасштаб: чёткий, целый, по размеру
+controls.9	F11 / Alt+Enter\tполный экран
 scaling.sharp	чёткий
 scaling.integer	целый
 scaling.fit	по размеру

@@ -197,7 +197,8 @@ moves the saves.
 
 ## Playing
 
-Controls (keyboard only, no shortcuts for menu entries): arrows move —
+Controls (keyboard only, no shortcuts for menu entries; the numpad works as
+the arrows, or with Num Lock as digits): arrows move —
 holding one walks on at the NPCs' pace, one cell per Speed interval
 (150 / 250 / 350 ms), with no repeat delay;
 `Enter` opens the inventory when idle, then arrows select a special-item

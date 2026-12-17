@@ -225,10 +225,10 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
     if (!events)
         return false;
     EventEngine *me = &events->engine;
-    /* ShowMessage: Enter/Space/Escape press OK. */
+    /* ShowMessage: Enter/Escape press OK. */
     if (me->message_open) {
         if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                        key == SDLK_SPACE || key == SDLK_ESCAPE))
+                        key == SDLK_ESCAPE))
             event_engine_close_message(me);
         return true;
     }
@@ -253,7 +253,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         return true;
     }
     /* Ranking window (ShowModal): Left/Right show the other areas (the
-     * area buttons), Enter/Space/Escape close it. */
+     * area buttons), Enter/Escape close it. */
     if (events->engine.ranking_open) {
         if (key == SDLK_LEFT || key == SDLK_RIGHT) {
             event_engine_ranking_browse(&events->engine,
@@ -261,12 +261,12 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
             return true;
         }
         if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                        key == SDLK_SPACE || key == SDLK_ESCAPE))
+                        key == SDLK_ESCAPE))
             event_engine_close_ranking(&events->engine);
         return true;
     }
     /* Altar menu: Up/Down move the focus over the four options,
-     * Enter/Space picks it, Escape cancels (Button42). */
+     * Enter picks it, Escape cancels (Button42). */
     if (events->engine.altar_open) {
         EventEngine *ae = &events->engine;
         int pick = -1;
@@ -274,8 +274,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
             ae->altar_focus = (ae->altar_focus + 3) % 4;
         else if (key == SDLK_DOWN || key == SDLK_TAB)
             ae->altar_focus = (ae->altar_focus + 1) % 4;
-        else if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                             key == SDLK_SPACE))
+        else if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER))
             pick = ae->altar_focus;
         else if (!repeat && key == SDLK_ESCAPE)
             pick = 3;
@@ -286,7 +285,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         return true;
     }
     /* Merchant question: Left/Right/Tab move the focus between Yes
-     * (Button2) and No (Button7), Enter/Space presses it, Y/N answer
+     * (Button2) and No (Button7), Enter presses it, Y/N answer
      * directly, Escape is No when it is enabled. */
     EventEngine *en = &events->engine;
     if (en->dialog_open && en->dialog_choice) {
@@ -299,8 +298,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
             if (en->choice_no_enabled)
                 en->choice_focus_no = !en->choice_focus_no;
         } else if (repeat) {
-        } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                   key == SDLK_SPACE) {
+        } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER) {
             answer = en->choice_focus_no ? 0 : 1;
         } else if (key == itext_keycode(ITX_KEY_YES)) {
             answer = 1;
@@ -314,7 +312,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         return true;
     }
     /* The Orb of Wisdom's list: Up/Down (or Left/Right) move over the
-     * people heard and show their words; Enter/Space/Escape close it (OK,
+     * people heard and show their words; Enter/Escape close it (OK,
      * Button35). */
     if (en->wisdom_open) {
         if (key == SDLK_UP || key == SDLK_LEFT)
@@ -322,7 +320,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         else if (key == SDLK_DOWN || key == SDLK_RIGHT || key == SDLK_TAB)
             event_engine_wisdom_move(en, 1);
         else if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                             key == SDLK_SPACE || key == SDLK_ESCAPE))
+                             key == SDLK_ESCAPE))
             event_engine_wisdom_press(en, 24);
         if (events->app)
             state_compute_checksums(&events->app->game.state);
@@ -330,19 +328,17 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
     }
     /* The fully scrolled ending verse: wait for the player. */
     if (en->ending_verse_wait) {
-        if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                        key == SDLK_SPACE))
+        if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER))
             event_engine_ending_verse_continue(en);
         return true;
     }
     /* The ending's last picture (Image34): after "The End" has held its
-     * button back for a moment, Enter/Space click it. */
+     * button back for a moment, Enter clicks it. */
     if (en->ending_wait) {
         if (events->app &&
             app_now(events->app) < en->ending_button_at)
             return true;                 /* cutscene: no key leaves yet */
-        if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                        key == SDLK_SPACE))
+        if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER))
             event_engine_ending_continue(en);
         return true;
     }
@@ -357,8 +353,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         } else if (key == SDLK_TAB || key == SDLK_UP || key == SDLK_DOWN) {
             en->item_confirm_focus_no = !en->item_confirm_focus_no;
         } else if (repeat) {
-        } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                   key == SDLK_SPACE) {
+        } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER) {
             answer = en->item_confirm_focus_no ? 0 : 1;
         } else if (key == itext_keycode(ITX_KEY_YES)) {
             answer = 1;
@@ -374,7 +369,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         return true;
     }
     /* Orb of Flying: Up (Button8) / Down (Button9) change the floor shown,
-     * Enter/Space/Escape land there (Button10). */
+     * Enter/Escape land there (Button10). */
     if (en->fly_open) {
         int action = 2;
         if (key == SDLK_UP)
@@ -382,7 +377,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         else if (key == SDLK_DOWN)
             action = -1;
         else if (!repeat && (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                             key == SDLK_SPACE || key == SDLK_ESCAPE))
+                             key == SDLK_ESCAPE))
             action = 0;
         if (action != 2 && event_engine_fly(en, action) && events->app) {
             events->app->step_active = false;
@@ -401,8 +396,7 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         } else if (key == SDLK_TAB) {
             en->choice_focus_no = !en->choice_focus_no;
         } else if (repeat) {
-        } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-                   key == SDLK_SPACE) {
+        } else if (key == SDLK_RETURN || key == SDLK_KP_ENTER) {
             answer = en->choice_focus_no ? 0 : 1;
         } else if (key == itext_keycode(ITX_KEY_YES)) {
             answer = 1;
@@ -418,10 +412,9 @@ bool events_handle_key(EventRuntime *events, int key, bool repeat)
         }
         return true;
     }
-    /* zyouout window: Enter/Space confirms (Button1Click). */
+    /* zyouout window: Enter confirms (Button1Click). */
     if (events->engine.dialog_open && !repeat &&
-        (key == SDLK_RETURN || key == SDLK_KP_ENTER ||
-         key == SDLK_SPACE)) {
+        (key == SDLK_RETURN || key == SDLK_KP_ENTER)) {
         event_engine_confirm(&events->engine);
         if (events->app)
             state_compute_checksums(&events->app->game.state);

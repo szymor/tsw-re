@@ -121,9 +121,9 @@
     X(CONTROLS_6,         "controls.6",         "1 2 3\tthe altar's offers")\
     X(CONTROLS_7,         "controls.7",         "PgUp / PgDn\tscroll the log")\
     X(CONTROLS_8,         "controls.8",                                     \
-      "F11 / Alt+Enter\tfullscreen")                                        \
-    X(CONTROLS_9,         "controls.9",                                     \
       "F10\tscaling: sharp, integer, fit")                                  \
+    X(CONTROLS_9,         "controls.9",                                     \
+      "F11 / Alt+Enter\tfullscreen")                                        \
     /* F10's scaling modes, for log.scaling. */                             \
     X(SCALING_SHARP,      "scaling.sharp",      "sharp")                    \
     X(SCALING_INTEGER,    "scaling.integer",    "integer")                  \
