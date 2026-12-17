@@ -6,7 +6,7 @@
 # Differences are listed, not failed on: both builds must use the same
 # FreeType and fonts for an exact match.  A failed build or test stops it.
 #
-# Requirements: the development files of both SDL versions (README: Build)
+# Requirements: the development files of both SDL versions (docs/development.md)
 # and Python 3 with Pillow.  PKG_CONFIG_PATH and CMAKE_PREFIX_PATH point to
 # libraries in a private prefix.
 #

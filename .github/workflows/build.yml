@@ -1,4 +1,4 @@
-# Build and test the game on Linux and Windows (README: Build).
+# Build and test the game on Linux and Windows (docs/development.md).
 #
 # Both builds run in an Arch Linux container, which has the SDL3 packages
 # (sdl3, sdl3_image, sdl3_ttf, sdl3_mixer) the Ubuntu runners lack:

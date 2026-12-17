@@ -56,8 +56,8 @@ Project decisions:
   see `06-data-tables.md`.
 * Licences: the program (code, builders, tools, these notes) is
   GPL-3.0-or-later; the original game's material in `data/` and its
-  translations are not, and are used with NAO's permission.  The README's
-  *Licence* section lists which file is which.
+  translations are not, and are used with NAO's permission.  `docs/licensing.md`
+  lists which file is which.
 
 ## Reproduction environment
 

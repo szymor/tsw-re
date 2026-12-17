@@ -30,7 +30,7 @@ the pictures (`*_clean.png` included), the sounds, the tunes, the map,
 item, monster and character names in `interface.tsv`, and every
 translation of these.  The rest of `interface.tsv` (the remake's own
 interface text, in every language) and this README are the program's,
-GPL-3.0-or-later.  The README's *Licence* section has the details.
+GPL-3.0-or-later.  `docs/licensing.md` has the details.
 
 ## Text
 

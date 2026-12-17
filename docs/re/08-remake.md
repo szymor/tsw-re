@@ -1,14 +1,13 @@
 # The remake
 
-*Tower of the Sorcerer: Revisited* 1.0 (`src/version.h`; the program is
-`tsw-re`) is the whole of *Tower of the Sorcerer* 1.2 in C11 and SDL3:
+*Tower of the Sorcerer: Revisited* (the program is `tsw-re`) is the whole of *Tower of the Sorcerer* 1.2 in C11 and SDL3:
 floors 1–50, both endings, rankings, saves compatible with the original's,
 in English, Japanese, Polish, Russian and Vietnamese, for Linux and
 Windows.  Every event runs on a C port of the original command VM, driven
 by Lua builders ported from the original handlers and checked against the
 original's own code (`16-event-pilot.md`).  This note is the map from the
-remake to the reverse-engineering notes; how to build and play is in the
-README.
+remake to the reverse-engineering notes; how to play is in the
+README, how to build in `docs/development.md`.
 
 ## Goals
 
@@ -58,7 +57,7 @@ src/
   event_vm.h/.c       the original's 6-byte command VM (12)
   event_builders.h/.c the Lua builder runtime
   event_engine.h/.c   Timer2, dialogues, choices, presentation
-  version.h           title, version, licence
+  version.h           title, licence
   events/*.lua        one builder per original handler, by family
 third_party/lua/      Lua 5.4 (MIT)
 tools/                the scripts that made data/; the Windows build
@@ -216,7 +215,7 @@ the drains cover it (`docs/re/tools/README.md`).
    builders (vendored), accepted only on parity with the original
    (`12-event-vm.md` §13).
 9. **Licence:** the program is GPL-3.0-or-later; the original's material
-   in `data/` and `tests/vectors/` is not (README, *Licence*).
+   in `data/` and `tests/vectors/` is not (`docs/licensing.md`).
 10. **Orb of the Hero:** its forecast counts the Cross and the Dragon
     Slayer, as the battle does; the original's `obudameiji` uses the plain
     attack, so it overstated the damage and could call a winnable fight

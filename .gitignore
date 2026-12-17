@@ -30,6 +30,9 @@ build-*/
 !/data/maps/initial.bin
 /data/maps/save-map.bin
 
+# The README's screenshots
+!/docs/images/*.png
+
 # Python cache
 __pycache__/
 *.pyc

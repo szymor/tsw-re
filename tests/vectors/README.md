@@ -26,5 +26,5 @@ analysis tools, and the player's own saves from the game's `Savedat/`.
 Point the tests at such a folder with `TSW_EVENT_VECTORS=<folder>`.
 
 This is the original game's material (its code's behaviour, its maps and
-text indices), like `data/`: not under the program's GPL (see the README's
-*Licence* section).
+text indices), like `data/`: not under the program's GPL (see
+`docs/licensing.md`).
