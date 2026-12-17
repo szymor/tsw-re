@@ -4,6 +4,7 @@
 #include "replay.h"
 #include "save.h"
 
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -91,6 +92,11 @@ int main(int argc, char **argv)
     const char *keys = NULL;
     bool wav_on = true, bgm_on = true;
     long event_ms = 0;
+
+    /* The user's date order and clock for the Save/Load lists: a program
+     * starts in the "C" locale, and SDL reads the program's.  Dates only:
+     * numbers keep their '.', for Lua and the files. */
+    setlocale(LC_TIME, "");
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--data-dir") == 0 && i + 1 < argc) {
