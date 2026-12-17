@@ -82,6 +82,9 @@ add_library(lua54 STATIC ${LUA_SOURCES})
 target_include_directories(lua54 PUBLIC ${LUA_DIR})
 if(NOT WIN32)
     target_compile_definitions(lua54 PRIVATE LUA_USE_POSIX)
+    # After liblua54.a on the link line: linkers with --as-needed (Ubuntu's
+    # default) drop a -lm that comes before its first user.
+    target_link_libraries(lua54 PUBLIC m)
 endif()
 
 # Settings every game and test target shares.
