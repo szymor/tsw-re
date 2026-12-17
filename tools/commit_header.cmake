@@ -1,6 +1,6 @@
 # Writes OUT (a header) with TSW_COMMIT, the short hash of the source
-# tree's HEAD, for Help > About.  The hash gets a "-dirty" suffix when
-# tracked files have uncommitted changes (untracked files don't count);
+# tree's HEAD, for Help > About, --version and the package
+# names.  The hash gets a "-dirty" suffix when tracked files have uncommitted changes (untracked files don't count);
 # tags are ignored, so it is always a bare hash.  Run on every build by
 # CMakeLists.txt; the file is only rewritten when the text changes, so
 # nothing rebuilds needlessly.  Outside a git checkout (or without git) the hash is

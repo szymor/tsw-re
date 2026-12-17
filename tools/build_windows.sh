@@ -4,7 +4,7 @@
 #   tools/build_windows.sh               build into build-windows/
 #   tools/build_windows.sh test          ... and run the tests under wine
 #   tools/build_windows.sh package       ... and zip it:
-#       build-windows/tsw-re-<version>-windows-x86_64.zip
+#       build-windows/tsw-re-<commit>-windows-x86_64.zip
 #
 # Needs x86_64-w64-mingw32-gcc (Arch: mingw-w64-gcc), CMake, Ninja and curl;
 # wine for the tests.  The SDL3 MinGW development releases are downloaded

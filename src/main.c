@@ -68,7 +68,7 @@ static void print_usage(const char *argv0)
     printf("  --keys <k1,k2,..>  Debug: press these keys (SDL key names, e.g.\n"
            "                     Return,Down,Escape) before the screenshot;\n"
            "                     the timeline runs --event-ms after each\n");
-    printf("  --version          Print version and exit\n");
+    printf("  --version          Print the commit it was built from and exit\n");
     printf("  --help             Show this help\n");
     printf("\n");
     printf("Keys: arrows move and choose, Enter opens the items and confirms, Esc opens\n"
@@ -134,7 +134,7 @@ int main(int argc, char **argv)
         } else if (strcmp(argv[i], "--event-ms") == 0 && i + 1 < argc) {
             event_ms = strtol(argv[++i], NULL, 10);
         } else if (strcmp(argv[i], "--version") == 0) {
-            printf("%s %s (commit %s)\n", TSW_TITLE, TSW_VERSION, TSW_COMMIT);
+            printf("%s (commit %s)\n", TSW_TITLE, TSW_COMMIT);
             return 0;
         } else if (strcmp(argv[i], "--help") == 0 ||
                    strcmp(argv[i], "-h") == 0) {

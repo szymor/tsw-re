@@ -145,17 +145,18 @@ set(TSW_SOURCES
     src/fileio.c
 )
 
-# Help > About shows the commit the game was built from: a header
-# rewritten on every build when HEAD moved (tools/commit_header.cmake).
+# Help > About, --version and the package names show the commit the game was
+# built from (there are no version numbers): a header rewritten on every
+# build when HEAD moved (tools/commit_header.cmake).
 # Packagers without a git checkout can set -DTSW_COMMIT=<hash>.
-set(TSW_COMMIT "" CACHE STRING "Commit shown in Help > About (empty: ask git)")
+set(TSW_COMMIT "" CACHE STRING "Commit that identifies the build (empty: ask git)")
 set(TSW_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 add_custom_target(tsw_commit_header ALL
     COMMAND "${CMAKE_COMMAND}" -DOUT=${TSW_GENERATED_DIR}/commit.h
             -DSRC=${CMAKE_CURRENT_SOURCE_DIR} -DCOMMIT=${TSW_COMMIT}
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/commit_header.cmake"
     BYPRODUCTS "${TSW_GENERATED_DIR}/commit.h"
-    COMMENT "Commit hash for Help > About"
+    COMMENT "Commit hash"
     VERBATIM)
 
 add_executable(tsw-re ${TSW_SOURCES})
@@ -285,22 +286,22 @@ endif()
 
 # Packages: `cpack --config <build>/CPackConfig.cmake` makes a zip of the
 # install on Windows (tools/build_windows.sh package), a tarball elsewhere.
-file(STRINGS src/version.h TSW_VERSION_LINE REGEX "^#define TSW_VERSION ")
-string(REGEX REPLACE ".*\"(.*)\".*" "\\1" TSW_VERSION_STRING
-    "${TSW_VERSION_LINE}")
+# There are no version numbers: cmake/package_name.cmake puts the commit in
+# the name when cpack runs.
 set(CPACK_PACKAGE_NAME tsw-re)
 set(CPACK_PACKAGE_VENDOR vamastah)
-set(CPACK_PACKAGE_VERSION ${TSW_VERSION_STRING})
+set(CPACK_PROJECT_CONFIG_FILE
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/package_name.cmake")
+set(CPACK_TSW_COMMIT_HEADER "${TSW_GENERATED_DIR}/commit.h")
 if(WIN32)
     set(CPACK_GENERATOR ZIP)
-    set(CPACK_PACKAGE_FILE_NAME tsw-re-${TSW_VERSION_STRING}-windows-x86_64)
+    set(CPACK_TSW_FILE_NAME tsw-re-@COMMIT@-windows-x86_64)
 else()
     set(CPACK_GENERATOR TGZ)
-    set(CPACK_PACKAGE_FILE_NAME
-        tsw-re-${TSW_VERSION_STRING}-linux-${CMAKE_SYSTEM_PROCESSOR})
+    set(CPACK_TSW_FILE_NAME tsw-re-@COMMIT@-linux-${CMAKE_SYSTEM_PROCESSOR})
     if(TSW_BACKEND STREQUAL "SDL2")
         # Not "tsw-re-*": CI releases everything of that name.
-        string(PREPEND CPACK_PACKAGE_FILE_NAME sdl2-)
+        string(PREPEND CPACK_TSW_FILE_NAME sdl2-)
     endif()
 endif()
 include(CPack)
